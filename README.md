@@ -27,8 +27,8 @@ Blob Storage  datasets/ ──(blob trigger: clean + calculate ONCE)──► Co
 ## Live links
 | Item | URL |
 |---|---|
-| Dashboard | `https://<swa>.azurestaticapps.net` |
-| API | `https://<function-app>.azurewebsites.net/api` |
+| Dashboard | https://gentle-moss-01ce80a1e.5.azurestaticapps.net |
+| API | https://diet-insights-p3-jg1201.azurewebsites.net/api (every data endpoint needs a login) |
 
 ## Repository
 ```
@@ -39,7 +39,8 @@ backend/
   store.py          Cosmos DB (managed identity) and Blob Storage access
   tests/            17 unit tests, incl. "blob trigger processes once and skips unchanged"
 frontend/           login screen + dashboard (HTML/CSS/JS, Chart.js)
-data/               All_Diets_v1.csv (original) and All_Diets_v2.csv (for the demo)
+data/               All_Diets_v1.csv (original), All_Diets_v2.csv (demo version), and v1/ v2/ copies named All_Diets.csv
+docs/VIDEO_SCRIPT.md  step-by-step script for the presentation video
 scripts/deploy-azure.sh   provisions and deploys everything from Azure Cloud Shell
 ```
 
