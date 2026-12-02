@@ -45,6 +45,8 @@ scripts/deploy-azure.sh   provisions and deploys everything from Azure Cloud She
 ```
 
 ## Deploy
+The Function App and storage are in Canada Central. Cosmos DB ended up in West US 2: Canada Central had no Cosmos DB capacity at deploy time, so the script tries the next region the Azure for Students policy allows.
+
 From Azure Cloud Shell:
 ```bash
 git clone https://github.com/Jayraj-sinh/nutritional-insights-phase3 && cd nutritional-insights-phase3

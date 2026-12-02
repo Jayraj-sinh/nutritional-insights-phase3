@@ -8,7 +8,7 @@ Jayraj Sinh Gohil · Cloud Computing (SAIT)
 1. The dashboard: https://gentle-moss-01ce80a1e.5.azurestaticapps.net
 2. Azure portal → resource group **diet-analysis-p3-rg**
 3. Azure portal → Function App **diet-insights-p3-jg1201** → **Log stream** (under Monitoring)
-4. Azure portal → Cosmos DB account → **Data Explorer**
+4. Azure portal → Cosmos DB account **diet-p3-cosmos-jg1201** → **Data Explorer**
 5. Azure portal → storage account **dietp3jg1201** → Containers → **datasets**
 6. GitHub repo: https://github.com/Jayraj-sinh/nutritional-insights-phase3 (open `backend/function_app.py`)
 
@@ -22,7 +22,7 @@ If you use the portal upload instead of Cloud Shell, download `data/v2/All_Diets
 
 > "Hi, I'm Jayraj Sinh Gohil. This is Phase 3 of the Nutritional Insights project. In Phase 2, every dashboard request downloaded the CSV, cleaned it and recalculated the charts. In Phase 3 I made two big changes. First, performance: the data is cleaned and the results are calculated only once, when the file changes. Second, security: users must register or log in, with email and password or with GitHub.
 >
-> Everything runs in one resource group: a storage account for the raw and cleaned CSV, a Cosmos DB database for the cached results and the user accounts, the Function App, and the Static Web App for the dashboard."
+> Everything runs in one resource group: a storage account for the raw and cleaned CSV, a serverless Cosmos DB database for the cached results and the user accounts, the Function App, and the Static Web App for the dashboard. Cosmos DB is in West US 2 because Canada Central had no Cosmos capacity when I deployed, so the deploy script tries the next allowed region automatically."
 
 ---
 
