@@ -13,6 +13,7 @@ COSMOS=${COSMOS:-diet-p3-cosmos-${SUFFIX}}
 FUNC=${FUNC:-diet-insights-p3-${SUFFIX}}
 SWA=${SWA:-diet-insights-p3-dashboard}
 CSV=${CSV:-data/All_Diets_v1.csv}
+COSMOS_LOCS=${COSMOS_LOCS:-"canadacentral westus2 eastus2 northcentralus southcentralus"}   # first region with capacity wins
 
 step() { echo; echo "==> $*"; }
 
@@ -26,8 +27,17 @@ CONN=$(az storage account show-connection-string -n "$ST" -g "$RG" -o tsv)
 for c in datasets cleaned; do az storage container create -n "$c" --connection-string "$CONN" -o none; done
 
 step "3. Cosmos DB (serverless, encrypted at rest) - results cache + users"
-az cosmosdb create -n "$COSMOS" -g "$RG" --locations regionName="$LOC" failoverPriority=0 isZoneRedundant=False \
-  --capabilities EnableServerless --default-consistency-level Session --minimal-tls-version Tls12 -o none
+if ! az cosmosdb show -n "$COSMOS" -g "$RG" --query "provisioningState" -o tsv 2>/dev/null | grep -q Succeeded; then
+  for CL in $COSMOS_LOCS; do
+    echo "    trying $CL ..."
+    az cosmosdb delete -n "$COSMOS" -g "$RG" --yes 2>/dev/null || true
+    if az cosmosdb create -n "$COSMOS" -g "$RG" --locations regionName="$CL" failoverPriority=0 isZoneRedundant=False \
+         --capabilities EnableServerless --default-consistency-level Session --minimal-tls-version Tls12 -o none 2>/tmp/cosmos.err; then
+      echo "    Cosmos DB created in $CL"; break
+    fi
+    grep -o '"message":"[^.]*' /tmp/cosmos.err | head -1
+  done
+fi
 az cosmosdb sql database create -a "$COSMOS" -g "$RG" -n nutrition -o none
 for c in results users; do az cosmosdb sql container create -a "$COSMOS" -g "$RG" -d nutrition -n "$c" -p /id -o none; done
 COSMOS_ENDPOINT=$(az cosmosdb show -n "$COSMOS" -g "$RG" --query documentEndpoint -o tsv)
