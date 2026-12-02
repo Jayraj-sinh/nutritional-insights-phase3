@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutritional Insights</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <!-- ================= Login / Register ================= -->
+  <div id="authView" class="auth-wrap hidden">
+    <div class="auth-card">
+      <h1 class="auth-title">Nutritional Insights</h1>
+      <p class="muted">Log in or create an account to see the dashboard.</p>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="login" type="button">Log in</button>
+        <button class="tab" data-tab="register" type="button">Register</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <label id="nameRow" class="hidden">Name
+          <input id="authName" type="text" autocomplete="name" maxlength="60" />
+        </label>
+        <label>Email
+          <input id="authEmail" type="email" autocomplete="email" required />
+        </label>
+        <label>Password
+          <input id="authPassword" type="password" autocomplete="current-password" required />
+        </label>
+        <p id="pwHint" class="hint hidden">At least 8 characters, with a letter and a number.</p>
+        <p id="authError" class="error-box hidden" role="alert"></p>
+        <button id="authSubmit" class="btn blue full" type="submit">Log in</button>
+      </form>
+
+      <div class="divider"><span>or</span></div>
+      <button id="githubBtn" class="btn github full" type="button">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Continue with GitHub
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= Dashboard ================= -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Nutritional Insights</h1>
+        <span class="subtitle">Azure Functions · Cosmos DB · Blob Storage</span>
+      </div>
+      <div class="user-box">
+        <img id="userAvatar" class="avatar hidden" alt="" />
+        <span>Signed in as <strong id="userName"></strong></span>
+        <button id="logoutBtn" class="btn logout" type="button">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="meta">
+        <div class="meta-item"><span class="meta-label">This request</span><span class="meta-value" id="metaExec">–</span><span class="meta-sub" id="metaServed"></span></div>
+        <div class="meta-item"><span class="meta-label">Records (cleaned)</span><span class="meta-value" id="metaRecords">–</span><span class="meta-sub" id="metaRaw"></span></div>
+        <div class="meta-item"><span class="meta-label">Results computed</span><span class="meta-value small" id="metaComputed">–</span><span class="meta-sub" id="metaRun"></span></div>
+        <div class="meta-item"><span class="meta-label">Processing time (once)</span><span class="meta-value small" id="metaProc">–</span><span class="meta-sub">by the blob trigger, not per request</span></div>
+      </section>
+
+      <h2>Explore Nutritional Insights</h2>
+      <div class="chart-filter">
+        <label>Diet type for charts
+          <select id="chartDiet"><option value="all">All Diet Types</option></select>
+        </label>
+      </div>
+      <section class="grid">
+        <article class="card"><h3>Bar Chart</h3><p>Average macronutrient content by diet type.</p><div class="chart-box"><canvas id="barChart"></canvas></div></article>
+        <article class="card"><h3>Scatter Plot</h3><p>Nutrient relationships (protein vs carbs).</p><div class="chart-box"><canvas id="scatterChart"></canvas></div></article>
+        <article class="card"><h3>Heatmap</h3><p>Nutrient correlations.</p><div class="chart-box heatmap" id="heatmap"></div></article>
+        <article class="card"><h3>Pie Chart</h3><p>Recipe distribution by diet type.</p><div class="chart-box"><canvas id="pieChart"></canvas></div></article>
+      </section>
+
+      <h2>Filters and Data Interaction</h2>
+      <form id="searchForm" class="filters">
+        <input id="q" type="search" placeholder="Search recipes by keyword (e.g. chicken salad)" />
+        <select id="fDiet" title="Diet type"><option value="all">All Diet Types</option></select>
+        <select id="fCuisine" title="Cuisine"><option value="all">All Cuisines</option></select>
+        <select id="fSort" title="Sort by">
+          <option value="">Sort: dataset order</option>
+          <option value="name">Name A–Z</option>
+          <option value="protein_desc">Protein: high to low</option>
+          <option value="protein_asc">Protein: low to high</option>
+          <option value="carbs_asc">Carbs: low to high</option>
+          <option value="carbs_desc">Carbs: high to low</option>
+          <option value="fat_asc">Fat: low to high</option>
+          <option value="fat_desc">Fat: high to low</option>
+        </select>
+        <select id="fSize" title="Results per page">
+          <option value="10">10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option>
+        </select>
+        <button class="btn green" type="submit">Search</button>
+        <button class="btn gray" id="resetBtn" type="button">Reset</button>
+      </form>
+
+      <h2>API Data Interaction</h2>
+      <section class="api-buttons">
+        <button class="btn blue" id="btnInsights">Get Nutritional Insights</button>
+        <button class="btn green" id="btnRecipes">Get Recipes</button>
+        <button class="btn purple" id="btnClusters">Get Clusters</button>
+        <button class="btn gray" id="btnStatus">Processing History</button>
+      </section>
+      <section class="results" id="results"><p class="muted">Loading recipes…</p></section>
+
+      <h2>Pagination</h2>
+      <section class="pagination" id="pagination"></section>
+
+      <h2>Security &amp; Compliance</h2>
+      <section class="card security">
+        <div><strong>Passwords</strong><span class="ok">bcrypt hash only</span><small>Salted, cost 12. The password itself is never stored.</small></div>
+        <div><strong>Encryption at rest</strong><span class="ok">Enabled</span><small>Cosmos DB and Blob Storage encrypt all data at rest.</small></div>
+        <div><strong>Access control</strong><span class="ok">Login required</span><small>Every data API checks a signed token (8-hour expiry).</small></div>
+        <div><strong>Database access</strong><span class="ok">Managed identity</span><small>No database key in code or settings.</small></div>
+      </section>
+    </main>
+    <footer class="footer">Cloud Computing – Project Phase 3 · Jayraj Sinh Gohil</footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+azure-functions
+azure-storage-blob>=12.19
+azure-cosmos>=4.7
+azure-identity>=1.16
+pandas>=2.0
+numpy>=1.26
+bcrypt>=4.1
+PyJWT>=2.8
+requests>=2.31

@@ -1,0 +1,15 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "DATA_STORAGE": "<storage account connection string - never commit>",
+    "COSMOS_ENDPOINT": "https://<cosmos-account>.documents.azure.com:443/",
+    "COSMOS_DATABASE": "nutrition",
+    "JWT_SECRET": "<long random string - never commit>",
+    "FRONTEND_URL": "http://localhost:5500",
+    "GITHUB_CLIENT_ID": "<GitHub OAuth app client id>",
+    "GITHUB_CLIENT_SECRET": "<GitHub OAuth app client secret - never commit>"
+  },
+  "Host": { "CORS": "*" }
+}
